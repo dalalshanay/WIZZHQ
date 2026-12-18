@@ -2,17 +2,17 @@
   <img src="assets/icon.svg" width="72" height="72" alt="">
 </p>
 
-<h1 align="center">WIZZHQ</h1>
+<h1 align="center">WIZZHQ v2</h1>
 
 <p align="center">
   A forkable setup for <a href="https://t3.codes">T3 Code</a> agents.<br>
-  One GitHub fork for your coding setup and encrypted memory.
+  Local Markdown memory and on-demand skillsets through one MCP server.
 </p>
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
-  <a href="#save-a-memory">Memory</a> ·
-  <a href="#swarm">Swarm</a> ·
+  <a href="#local-memory">Memory</a> ·
+  <a href="#skillsets">Skillsets</a> ·
   <a href="skills/README.md">Skills</a> ·
   <a href="mcps/README.md">MCP servers</a> ·
   <a href="settings/README.md">Agent settings</a>
@@ -20,68 +20,53 @@
 
 ## Quick start
 
-Use Git, Bash and Python 3.9+ on Linux, macOS or WSL. Run these commands on the machine hosting Codex.
+Use Linux, macOS or WSL with Git, Bash, Python 3.10+ and [uv](https://docs.astral.sh/uv/). This preview lives on the **v2** branch. For your own settings, fork with all branches and substitute your fork's URL.
 
-1. Fork WIZZHQ on GitHub. Copy only `main`. Already have a fork? Reuse it on every device.
-2. Replace `YOUR-FORK-URL` with your fork's clone URL.
-
-   ```bash
-   git clone YOUR-FORK-URL wizzhq
-   cd wizzhq
-   ./scripts/setup.sh --dry-run
-   ./scripts/setup.sh
-   ```
-
-3. Open a fresh Codex chat in T3 Code. Try `$remember My project is called Orbit. It’s a browser for developers.`
-
-Setup creates a local `memory/` folder and links four skills into `~/.agents/skills/`. Keep the clone in place. GitHub memory sync is optional.
-
-## Save a memory
-
-Each project gets its own Markdown file. [See example notes](memory.example/).
-
-```text
-memory/
-├── user.md                 Personal details, preferences and goals
-├── projects/orbit.md       Project purpose and decisions
-└── misc/desk-setup.md      Other topics
+```bash
+git clone --branch v2 https://github.com/dalalshanay/WIZZHQ.git
+cd WIZZHQ
+./setup.sh
 ```
 
-### Connect GitHub
+Press Enter to keep saved selections. The MCP already includes all three skillsets. Add optional skills only if you want them available individually. Setup previews changes, preserves unrelated links and prints a command to repeat your choices.
 
-Use a Git login with write access to your fork and [install the encryption dependency](scripts/README.md#connect-your-fork).
+**Connect the server in T3 Code.** Open the clone and send this request.
 
-**First device** — Run `python3 scripts/memory.py connect`. Back up the generated key privately. Review your notes, then use `$github-memory push --all` in chat.
+> Add this checkout's wizzhq executable as a project-only stdio MCP server named wizzhq. Use its absolute path. Keep other servers unchanged.
 
-**Another device** — Repeat quick start steps 1 and 2 using the same fork. [Restore your key](scripts/README.md#another-device) before connecting. Run `python3 scripts/memory.py connect` to download your notes.
+The first launch installs locked dependencies into the checkout's virtual environment. Start a fresh chat and try `$skillset list`. [Connection details](mcps/README.md#wizzhq) · [Chat-guided installation](INSTALL.md) · [Settings](settings/README.md)
 
-> [!IMPORTANT]
-> Your setup lives on `main`. GitHub stores all notes as one encrypted file on `wizzhq-memory`. The branch exposes commit times and snapshot sizes. Keep the key out of Git and chat.
+## Skillsets
 
-| In chat | Result |
+| In chat | What happens |
 | --- | --- |
-| `$remember only the decisions about Orbit` | Update the relevant notes and push them when connected. |
-| `$github-memory status` | Preview incoming changes, uploads, deletions and conflicts. |
-| `$github-memory read projects/orbit.md` | Use GitHub's copy without replacing local edits. |
-| `$github-memory push projects/orbit.md` | Upload one local file and refresh nonconflicting remote changes. |
-| `$sync-memory` | Pull changes from another device without uploading. |
+| `$skillset coding Fix the failing checkout test` | Trace the failure, test a fix and review the change. |
+| `$skillset frontend Review the sign-up page` | Check layout, interaction states and keyboard access. |
+| `$skillset research Compare two storage options` | Find sources, check claims and explain trade-offs. |
+| `$skillset auto` | Let the agent pick one relevant set as tasks change. This is the default. |
+| `$skillset off` | Stop using bundles in this chat. |
+| `$swarm Review my patch` | Ask which agents to use before delegating. Requires host support. |
 
-For edits outside chat, [run the watcher](scripts/README.md#manual-edits) or upload specific files yourself.
+Each [skillset](skillsets/) contains five reusable skills. An explicit selection stays in that conversation until changed. The agent manages selection using [working rules](AGENTS.md) and the [skillset skill](skills/skillset/SKILL.md). The server supplies instructions on demand without switching settings for other chats.
 
-## Swarm
+## Local memory
 
-Try `$swarm Review the checkout flow and test its failure cases.`
+Ask `$remember Orbit is my offline browser for developers.` Later ask “What is Orbit for?” The agent can search local notes and read only relevant matches.
 
-The agent checks which agents are available and asks you to pick a team. Work starts after your reply. The lead returns one result. Requires a host with delegation support.
+```text
+.wizzhq/memory/
+├── user.md              Preferences and goals
+├── projects/orbit.md    One file per project
+└── misc/desk.md         Other topics
+```
 
-## Settings
+Notes are plaintext, ignored by Git and local to the checkout running the MCP. Any agent connected to that server can request notes. Retrieved snippets enter the agent's context. Keep credentials out. Back up notes privately before removing the clone.
 
-Run `./scripts/settings.sh` to see your selections. Optional skills and MCP connections start disabled.
+**Upgrading from v1?** The server leaves the old `memory/` folder, sync configuration and keys alone. It never pushes notes. Copy only facts you want into v2. A previously enabled watcher can still sync the old folder independently.
 
-| Change | How |
-| --- | --- |
-| Keep replies short across Codex projects | `./scripts/settings.sh --rules on` links [AGENTS.md](AGENTS.md) without overwriting existing rules. |
-| Choose [skills](skills/README.md) | `./scripts/settings.sh --enable design-ui test-and-fix`, then `./scripts/update.sh`. |
-| Connect [MCP servers](mcps/README.md) | Enable selected servers in T3 Code on each device. |
+## Customize
 
-[Settings and overrides](settings/README.md) · [Update, uninstall and troubleshoot](scripts/README.md)
+- [Core preferences](AGENTS.md) keep replies concise and changes focused. Use `./setup.sh --pack core --brief` for the optional Caveman, Ponytail and Karpathy skills plus shared Codex rules.
+- [Edit skillsets](skills/README.md) without globally installing every skill.
+- [Connect GitHub, Firecrawl and other MCPs](mcps/README.md) separately.
+- [Update, test or uninstall](scripts/README.md) while preserving your notes.

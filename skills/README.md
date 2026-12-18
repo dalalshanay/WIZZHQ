@@ -2,16 +2,19 @@
 
 # Skills
 
-WIZZHQ includes three memory skills and a swarm coordinator by default. Choose from two local workflows and eight pinned community skills when you need them.
-
 ## Built in
 
-| Skill | When to use it |
-| --- | --- |
-| [remember](remember/SKILL.md) | Save confirmed facts and push the edited notes when connected. |
-| [github-memory](github-memory/SKILL.md) | Read the remote version or upload local edits to your fork. |
-| [swarm](swarm/SKILL.md) | Choose available agents before splitting a task. |
-| [sync-memory](sync-memory/SKILL.md) | Refresh notes from another device without publishing changes. |
+Setup links [remember](remember/SKILL.md) for requested saves, [skillset](skillset/SKILL.md) for on-demand instructions and [swarm](swarm/SKILL.md) for choosing agents. The first two require the [local MCP](../mcps/README.md#wizzhq). GitHub sync skills remain available as legacy files only.
+
+## On-demand skillsets
+
+- [Coding](../skillsets/coding.json) covers scope, code tracing, testing, refactoring and diff review.
+- [Frontend](../skillsets/frontend.json) covers interface design, states, keyboard access, responsive layouts and testing.
+- [Research](../skillsets/research.json) covers scope, source discovery, evidence, comparisons and briefs.
+
+Create a JSON file in [skillsets/](../skillsets/) with a short `description` and a `skills` list of five to seven distinct names. Each name must match a real `skills/<name>/SKILL.md` in this checkout. Use lowercase letters, digits and hyphens. Reuse skills across sets. The server reads manifests on each call and returns bodies only for the requested set.
+
+These skills stay in the repository. The optional install packs below create persistent links for direct invocation. Review community sources before enabling them.
 
 ## Local workflows
 
@@ -26,6 +29,7 @@ These WIZZHQ skills work without downloading other skills.
 
 | Skill | When to use it |
 | --- | --- |
+| [ponytail](https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail/SKILL.md) | Favor simple solutions and reuse. |
 | [caveman](https://github.com/JuliusBrussee/caveman/blob/c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97/skills/caveman/SKILL.md) | Keep agent responses brief. |
 | [karpathy-guidelines](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/skills/karpathy-guidelines/SKILL.md) | State assumptions, make focused edits and define how to verify the result. |
 | [grill-me](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/productivity/grill-me/SKILL.md) | Pressure-test a proposal through focused questions. |
@@ -41,6 +45,10 @@ Multica's Karpathy guidelines adapt Andrej Karpathy’s observations on coding a
 
 | Pack | Includes |
 | --- | --- |
+| `core` | `caveman`, `ponytail` and `karpathy-guidelines` |
+| `coding` | `test-and-fix` and `karpathy-guidelines` |
+| `design` | `design-ui` |
+| `research` | `research` and `grill-me` |
 | `workflows` | `design-ui` and `test-and-fix` |
 | `essentials` | Both workflows plus `karpathy-guidelines`, `grill-me`, `research` and `deslop` |
 

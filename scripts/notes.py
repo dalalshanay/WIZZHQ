@@ -8,7 +8,7 @@ USER_TEMPLATE = (ROOT / "memory.example/user.md").read_text(encoding="utf-8")
 FOLDERS = ("projects", "misc")
 
 
-def initialize():
+def check_layout():
     if MEMORY.is_symlink() or any((MEMORY / folder).is_symlink() for folder in FOLDERS):
         raise ValueError("Memory directories must not be symlinks.")
     subprocess.run(["git", "check-ignore", "-q", "memory/user.md"], cwd=ROOT, check=True)
@@ -19,11 +19,16 @@ def initialize():
         or any(not (MEMORY / folder).is_dir() for folder in FOLDERS)
     ):
         raise ValueError("Memory layout missing. Restore the folder or reconnect from a fresh clone.")
+    user = MEMORY / "user.md"
+    if user.is_symlink() or (user.exists() and not user.is_file()):
+        raise ValueError("Expected a regular memory/user.md file.")
+
+
+def initialize():
+    check_layout()
     for folder in FOLDERS:
         (MEMORY / folder).mkdir(parents=True, exist_ok=True)
     user = MEMORY / "user.md"
-    if user.is_symlink():
-        raise ValueError("memory/user.md must not be a symlink.")
     if not user.exists():
         with user.open("x", encoding="utf-8") as f:
             f.write(USER_TEMPLATE)

@@ -2,7 +2,38 @@
 
 # MCP servers
 
-Choose one server for a task. [mcps.json](mcps.json) contains 11 optional configurations for T3 Code. All start disabled. Cloning the repo or editing the catalog leaves your running agents unchanged.
+## WIZZHQ
+
+Register one **stdio** server named `wizzhq` in the target T3 Code project. Use the absolute path printed by setup as the command, with no arguments. The host needs `uv` on its PATH. The executable resolves its own checkout regardless of the agent's working directory.
+
+```json
+{
+  "name": "wizzhq",
+  "server": {
+    "command": "/absolute/path/to/WIZZHQ/wizzhq",
+    "args": [],
+    "enabled": true
+  }
+}
+```
+
+In T3 Code, have the agent check both environment and project servers. Reuse a matching entry or add the project entry with the MCP server tool. Each connected project has access to the same notes in this checkout. Remove the entry to disconnect it.
+
+| MCP tool | Use |
+| --- | --- |
+| `skillset_list` | Get descriptions and names without loading skill bodies. |
+| `skillset_load` | Read a named bundle. The agent tracks the choice per chat. |
+| `memory_search` | Find a phrase or filename, up to 12 excerpts. |
+| `memory_read` | Read a relative path and its current revision. |
+| `memory_save` | Create a new project or miscellaneous note. |
+| `memory_update` | Replace a note with the complete text and revision from a read. |
+| `memory_delete` | Delete a project or miscellaneous note with its current revision. |
+
+Use lowercase slugs under `projects/` or `misc/` and a `.md` suffix. Notes are limited to 64 KiB each. If a revision is stale, read again and merge. The server also offers a `skillset` prompt for clients with MCP prompt support.
+
+## External servers
+
+ [mcps.json](mcps.json) contains 11 optional configurations for T3 Code. All start disabled. Cloning the repo or editing the catalog leaves your running agents unchanged.
 
 ## Choose a server
 

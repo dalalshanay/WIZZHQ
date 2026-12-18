@@ -2,7 +2,7 @@
 
 # Settings
 
-Run commands from your WIZZHQ checkout. `./scripts/settings.sh` shows the built-in skills, saved selections, available packs, Codex rule link and memory configuration. It makes no network requests. “Configured” means this checkout has a saved memory connection. Check live access with `$github-memory status`.
+Run commands from your WIZZHQ checkout. `./scripts/settings.sh` shows the built-in skills, saved selections, available packs, Codex rule link and memory configuration. It makes no network requests. V2 reads local notes from `.wizzhq/memory/`. Use `$skillset list` to check the MCP connection.
 
 ## Choose skills
 
@@ -38,4 +38,4 @@ For another project, copy [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) a
 
 ## What stays on each device
 
-Git credentials, memory encryption keys, skill links, global rule links and [MCP connections](../mcps/README.md) stay local. Connect each device separately.
+Local notes, Git credentials, skill links, global rule links and [MCP connections](../mcps/README.md) stay local. Connect each device separately.

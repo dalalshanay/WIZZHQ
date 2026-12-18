@@ -8,3 +8,6 @@
 # Device-local Markdown, including notes restored from GitHub
 /memory/
 __pycache__/
+
+# Isolated MCP dependencies
+/.venv/

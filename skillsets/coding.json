@@ -1,0 +1,4 @@
+{
+  "description": "Implement, debug, refactor or review code.",
+  "skills": ["define-scope", "trace-code", "test-and-fix", "refactor-safely", "review-diff"]
+}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -eu
+root=$(cd -P "$(dirname "$0")" && pwd)
+exec uv run --locked --project "$root" python -B "$root/scripts/wizzhq.py"

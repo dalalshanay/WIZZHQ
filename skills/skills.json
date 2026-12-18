@@ -75,9 +75,31 @@
           "enabled": false
         }
       ]
+    },
+    {
+      "source": "DietrichGebert/ponytail",
+      "ref": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "skills": [
+        {
+          "name": "ponytail",
+          "path": "skills/ponytail",
+          "enabled": false
+        }
+      ]
     }
   ],
   "packs": {
+    "coding": [
+      "test-and-fix",
+      "karpathy-guidelines"
+    ],
+    "design": [
+      "design-ui"
+    ],
+    "research": [
+      "research",
+      "grill-me"
+    ],
     "workflows": [
       "design-ui",
       "test-and-fix"
@@ -89,6 +111,11 @@
       "deslop",
       "research",
       "grill-me"
+    ],
+    "core": [
+      "caveman",
+      "ponytail",
+      "karpathy-guidelines"
     ]
   },
   "local": [

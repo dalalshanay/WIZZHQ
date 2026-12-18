@@ -8,11 +8,12 @@ import subprocess
 import sys
 import tempfile
 
-from notes import ROOT, MEMORY, initialize
+from local_memory import MEMORY, initialize
+from notes import ROOT
 
 CACHE = ROOT / ".wizzhq"
 LINKS = Path.home() / ".agents/skills"
-BUILTINS = {name: ROOT / "skills" / name for name in ("remember", "sync-memory", "github-memory", "swarm")}
+BUILTINS = {name: ROOT / "skills" / name for name in ("remember", "skillset", "swarm")}
 CATALOG = ROOT / "skills/skills.json"
 RULES = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "AGENTS.md"
 
@@ -117,7 +118,7 @@ def settings(catalog, args):
             print("Enabled:" if flag else "Disabled:", ", ".join(names) or "none")
         print("Packs:", ", ".join(catalog.get("packs", {})) or "none")
         print("Codex rules:", "linked" if rule_linked() else "not linked")
-        print("Memory:", "configured" if (CACHE / "memory.json").is_file() else "local only")
+        print("Memory: local only", MEMORY)
         return
     if set(args.enable) & set(args.disable):
         raise ValueError("Choose one setting per skill.")
@@ -147,6 +148,50 @@ def save_catalog(catalog, dry_run):
     print("Saved skill selections in skills/skills.json.")
 
 
+def check_links(desired):
+    for name in desired:
+        link = LINKS / name
+        if os.path.lexists(link) and not managed(link):
+            if link.is_symlink():
+                raise ValueError(f"Keeping {name} linked to {link.readlink()}. "
+                                 "Use the existing checkout or unlink it there before switching.")
+            raise ValueError(f"Existing skill preserved: {link}. Resolve the conflict before retrying.")
+
+
+def apply(action, desired, catalog, packs, dry_run, log=print):
+    check_links(desired)
+    if desired:
+        log("Check or create local memory:", MEMORY, flush=True)
+        if not dry_run:
+            initialize()
+            if (ROOT / "MEMORY.md").is_file():
+                log("Legacy MEMORY.md stays unchanged.")
+            for target in desired.values():
+                prepare(target)
+            LINKS.mkdir(parents=True, exist_ok=True)
+    if action != "setup" and LINKS.is_dir():
+        for link in LINKS.iterdir():
+            if link.name not in desired and managed(link):
+                log("Unlink", link)
+                if not dry_run:
+                    link.unlink()
+    for name, target in desired.items():
+        link = LINKS / name
+        if link.is_symlink() and os.readlink(link) == str(target):
+            log("Keep", link)
+            continue
+        log("Link", link, "to", target)
+        if not dry_run:
+            if managed(link):
+                link.unlink()
+            link.symlink_to(target, target_is_directory=True)
+    if action == "uninstall":
+        change_rules(False, dry_run)
+    if packs:
+        log("Enable packs in skills/skills.json:", ", ".join(packs))
+        save_catalog(catalog, dry_run)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["setup", "update", "uninstall", "settings"])
@@ -160,6 +205,7 @@ def main():
         parser.error("Use scripts/settings.sh to change preferences")
     if args.pack and args.action != "setup":
         parser.error("--pack is only available during setup")
+    catalog = None
     desired = {}
     if args.action != "uninstall":
         catalog = json.loads(CATALOG.read_text())
@@ -170,40 +216,7 @@ def main():
             if pack not in catalog.get("packs", {}):
                 parser.error(f"Unknown pack: {pack}. Choose from {', '.join(catalog.get('packs', {}))}")
         desired = selection(catalog, args.pack)
-    for name in desired:
-        link = LINKS / name
-        if os.path.lexists(link) and not managed(link):
-            raise ValueError(f"Existing skill preserved: {link}. Resolve the conflict before retrying.")
-    if desired:
-        print("Check or create local memory:", MEMORY, flush=True)
-        if not args.dry_run:
-            initialize()
-            if (ROOT / "MEMORY.md").is_file():
-                print("Legacy MEMORY.md stays local. Move any notes you want to sync into memory/.")
-            for target in desired.values():
-                prepare(target)
-            LINKS.mkdir(parents=True, exist_ok=True)
-    if args.action != "setup" and LINKS.is_dir():
-        for link in LINKS.iterdir():
-            if link.name not in desired and managed(link):
-                print("Unlink", link)
-                if not args.dry_run:
-                    link.unlink()
-    for name, target in desired.items():
-        link = LINKS / name
-        if link.is_symlink() and os.readlink(link) == str(target):
-            print("Keep", link)
-            continue
-        print("Link", link, "to", target)
-        if not args.dry_run:
-            if managed(link):
-                link.unlink()
-            link.symlink_to(target, target_is_directory=True)
-    if args.action == "uninstall":
-        change_rules(False, args.dry_run)
-    if args.pack:
-        print("Enable packs in skills/skills.json:", ", ".join(args.pack))
-        save_catalog(catalog, args.dry_run)
+    apply(args.action, desired, catalog, args.pack, args.dry_run)
 
 
 if __name__ == "__main__":
